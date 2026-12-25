@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JSON to XML Converter</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+    <link rel="stylesheet" href="styles.css">
+    <script defer src="app.js"></script>
+</head>
+<body>
+    <main class="card">
+        <div class="logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5a2 2 0 0 0 2 2h1M16 3h1a2 2 0 0 1 2 2v5a2 2 0 0 0 2 2 2 2 0 0 0-2 2v5a2 2 0 0 1-2 2h-1"/></svg>
+        </div>
+        <h1>JSON to XML Converter</h1>
+        <p class="sub">
+            Fetches a post as JSON from the free
+            <a href="https://jsonplaceholder.typicode.com/posts" target="_blank" rel="noopener">JSONPlaceholder API</a>
+            and converts it to an XML file.
+        </p>
+
+        <form id="convert-form" novalidate>
+            <label for="post-id">Post ID <span class="hint">(1 – 100)</span></label>
+            <div class="row">
+                <input id="post-id" type="number" min="1" max="100" step="1" value="1" required
+                       inputmode="numeric" aria-describedby="error">
+                <button type="submit" class="btn btn-secondary" id="preview-btn">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    Preview
+                </button>
+                <button type="button" class="btn btn-primary" id="download-btn">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                    Download XML
+                </button>
+            </div>
+            <p class="error" id="error" role="alert"></p>
+        </form>
+
+        <section class="output" id="output" hidden aria-live="polite">
+            <div class="output-head">
+                <span id="output-title">1.xml</span>
+                <button type="button" class="link-btn" id="copy-btn">Copy</button>
+            </div>
+            <pre><code id="xml"></code></pre>
+        </section>
+
+        <p class="api-note">
+            Tip: you can also open <code>/1</code> directly to download, or <code>/1?view=1</code> to view it in the browser.
+        </p>
+    </main>
+</body>
+</html>

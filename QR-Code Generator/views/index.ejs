@@ -1,40 +1,65 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>QR Code Generator</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            padding: 50px;
-            text-align: center;
-        }
-        input[type="text"] {
-            margin-top: 10px;
-            padding: 10px;
-            width: 300px;
-        }
-        button {
-            cursor: pointer;
-            padding: 10px 20px;
-        }
-        h2 {
-            margin-top: 50px;
-        }
-        img {
-            margin-top: 10px;
-        }
-    </style>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%234f46e5'/><path d='M6 6h4v4H6zM14 6h4v4h-4zM6 14h4v4H6zM14 14h2v2h-2zM16 16h2v2h-2z' fill='white'/></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-    <h1>QR Code Generator</h1>
-    <form action="/generate" method="POST">
-        <input type="text" name="url" placeholder="Enter URL or text" required />
-        <button type="submit">Generate</button>
-    </form>
+    <main class="card">
+        <div class="logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4h-4z"/></svg>
+        </div>
+        <h1>QR Code Generator</h1>
+        <p class="sub">Turn any link or text into a QR code you can scan with your phone camera.</p>
 
-    <% if (qrCode) { %>
-        <h2>Your QR Code:</h2>
-        <img src="<%= qrCode %>" alt="QR Code" />
-    <% } %>
+        <form action="/generate" method="POST" class="form" id="qr-form">
+            <label for="url">URL or text</label>
+            <textarea id="url" name="url" rows="3" maxlength="<%= maxLength %>" required
+                      placeholder="https://example.com"
+                      aria-describedby="counter<%= error ? ' error' : '' %>"
+                      <%= error ? 'aria-invalid=true autofocus' : '' %>><%= text %></textarea>
+            <div class="form-meta">
+                <p class="error" id="error" role="alert"><%= error || '' %></p>
+                <span class="counter" id="counter"><span id="count"><%= text.length %></span> / <%= maxLength %></span>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.8L20 10l-5 3.9L16.5 20 12 16.6 7.5 20 9 13.9 4 10l6.1-1.2z"/></svg>
+                Generate QR code
+            </button>
+        </form>
+
+        <% if (qrCode) { %>
+            <section class="result" aria-labelledby="result-title">
+                <h2 id="result-title" class="sr-only">Your QR code</h2>
+                <div class="qr-frame">
+                    <img src="<%= qrCode %>" alt="QR code for: <%= text %>" width="240" height="240">
+                </div>
+                <div class="result-body">
+                    <p class="result-label">Encoded text</p>
+                    <p class="result-text"><%= text %></p>
+                    <a class="btn btn-secondary" href="<%= qrCode %>" download="qr-code.png">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                        Download PNG
+                    </a>
+                </div>
+            </section>
+        <% } %>
+    </main>
+
+    <script>
+        // Live character counter, and Ctrl+Enter to submit.
+        const field = document.getElementById('url');
+        const count = document.getElementById('count');
+        field.addEventListener('input', () => { count.textContent = field.value.length; });
+        field.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) document.getElementById('qr-form').requestSubmit();
+        });
+    </script>
 </body>
 </html>

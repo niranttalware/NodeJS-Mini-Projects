@@ -1,78 +1,55 @@
-const express = require("express");
-const json2xml = require("json2xml");
-const axios = require("axios");
-const fs = require("fs");
 const path = require("path");
-const https = require('https');
-const os = require('os');
+const express = require("express");
+const axios = require("axios");
+const json2xml = require("json2xml");
 
 const app = express();
-const port = 3000;
+const PORT = process.env.PORT || 3000;
+const API_URL = "https://jsonplaceholder.typicode.com/posts";
 
-const ApiUrl = "https://jsonplaceholder.typicode.com/posts";
+// Home page (public/index.html) and its styles.
+app.use(express.static(path.join(__dirname, "public")));
 
-app.get("/", (req, res) => {
-  res.send(`
-    <html>
-      <head>
-        <title>JSON to XML Converter</title>
-        <style>
-          body { font-family: Arial, sans-serif; text-align: center; padding: 50px; }
-          .message { font-size: 20px; color: #4CAF50; }
-        </style>
-      </head>
-      <body>
-        <h1>Welcome to the JSON to XML Converter</h1>
-        <div class="message">The application is running and ready to convert JSON data to XML!</div>
-      </body>
-    </html>
-  `);
-});
+// Browsers ask for this automatically; answer it so it isn't treated as a post id.
+app.get("/favicon.ico", (req, res) => res.sendStatus(204));
 
+/**
+ * GET /:id          -> downloads the post as <id>.xml
+ * GET /:id?view=1   -> shows the XML in the browser instead of downloading
+ */
 app.get("/:id", async (req, res) => {
-  const id = req.params.id;
+  const { id } = req.params;
+
+  if (!/^\d+$/.test(id) || Number(id) < 1) {
+    return res.status(400).json({ message: "The post id must be a positive whole number, e.g. /1" });
+  }
 
   try {
-    // Disable SSL certificate validation
-    const httpsAgent = new https.Agent({
-      rejectUnauthorized: false,
-    });
+    const { data } = await axios.get(`${API_URL}/${id}`, { timeout: 10000 });
 
-
-    // Fetch JSON data from API
-    const response = await axios.get(`${ApiUrl}/${id}`, { httpsAgent });
-
-    if (response.status !== 200) {
-      return res.status(404).json({ message: "Data not found" });
-    }
-
-    const jsonData = response.data;
-
-    const filteredJsonData = {
-      userId: jsonData.userId,
-      id: jsonData.id,
-      title: jsonData.title,
+    const post = {
+      userId: data.userId,
+      id: data.id,
+      title: data.title,
     };
 
-    // Convert JSON to XML
-    const xmlData = json2xml(filteredJsonData, { header: true });
+    // Wrap the fields in a single <post> root element so the result is valid XML.
+    const xml = json2xml({ post }, { header: true });
 
-    const xmlFileName = `${id}.xml`;
-
-    res.setHeader('Content-Type', 'application/xml');
-    res.setHeader('Content-Disposition', `attachment; filename="${xmlFileName}"`);
-
-    res.send(xmlData);
-
-  } catch (error) {
-    console.error("Error Occured", error);
-
-    if (!res.headersSent) {
-      res.status(500).json({ message: "Error" });
+    res.type("application/xml");
+    if (!req.query.view) {
+      res.attachment(`${id}.xml`);
     }
+    res.send(xml);
+  } catch (error) {
+    if (error.response?.status === 404) {
+      return res.status(404).json({ message: `Post ${id} was not found. Try an id from 1 to 100.` });
+    }
+    console.error(`Could not fetch post ${id}:`, error.message);
+    res.status(502).json({ message: "Could not reach the JSON source API. Check your internet connection and try again." });
   }
 });
 
-app.listen(port, () => {
-  console.log(`Server running at Port ${port}`);
+app.listen(PORT, () => {
+  console.log(`JSON to XML Converter running on http://localhost:${PORT}`);
 });
