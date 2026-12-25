@@ -4,62 +4,224 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>QR Code Generator</title>
+    <meta name="description" content="Create QR codes for links, text, Wi-Fi, email and phone numbers. Customise colours and download as PNG or SVG.">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%234f46e5'/><path d='M6 6h4v4H6zM14 6h4v4h-4zM6 14h4v4H6zM14 14h2v2h-2zM16 16h2v2h-2z' fill='white'/></svg>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="/styles.css">
+    <script defer src="/app.js"></script>
 </head>
-<body>
-    <main class="card">
-        <div class="logo" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4h-4z"/></svg>
-        </div>
-        <h1>QR Code Generator</h1>
-        <p class="sub">Turn any link or text into a QR code you can scan with your phone camera.</p>
-
-        <form action="/generate" method="POST" class="form" id="qr-form">
-            <label for="url">URL or text</label>
-            <textarea id="url" name="url" rows="3" maxlength="<%= maxLength %>" required
-                      placeholder="https://example.com"
-                      aria-describedby="counter<%= error ? ' error' : '' %>"
-                      <%= error ? 'aria-invalid=true autofocus' : '' %>><%= text %></textarea>
-            <div class="form-meta">
-                <p class="error" id="error" role="alert"><%= error || '' %></p>
-                <span class="counter" id="counter"><span id="count"><%= text.length %></span> / <%= maxLength %></span>
+<body data-max-length="<%= maxLength %>">
+    <header class="topbar">
+        <div class="brand">
+            <div class="logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4h-4z"/></svg>
             </div>
-            <button type="submit" class="btn btn-primary btn-block">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.8L20 10l-5 3.9L16.5 20 12 16.6 7.5 20 9 13.9 4 10l6.1-1.2z"/></svg>
-                Generate QR code
-            </button>
-        </form>
+            <div>
+                <h1>QR Code Generator</h1>
+                <p class="tagline">Create a QR code for a link, text, Wi-Fi network, email or phone number.</p>
+            </div>
+        </div>
+        <ol class="steps" aria-label="How to use">
+            <li><span>1</span>Choose a type and fill it in</li>
+            <li><span>2</span>Style it (optional)</li>
+            <li><span>3</span>Download or copy</li>
+        </ol>
+    </header>
 
-        <% if (qrCode) { %>
-            <section class="result" aria-labelledby="result-title">
-                <h2 id="result-title" class="sr-only">Your QR code</h2>
-                <div class="qr-frame">
-                    <img src="<%= qrCode %>" alt="QR code for: <%= text %>" width="240" height="240">
+    <main class="layout">
+        <div class="controls">
+            <!-- 1. Content -->
+            <section class="card" aria-labelledby="content-title">
+                <h2 id="content-title" class="card-title"><span class="num">1</span>Content</h2>
+
+                <div class="tabs" role="tablist" aria-label="QR code type">
+                    <button role="tab" class="tab" data-type="url" aria-selected="true" aria-controls="panel-url" id="tab-url">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>Link
+                    </button>
+                    <button role="tab" class="tab" data-type="text" aria-selected="false" aria-controls="panel-text" id="tab-text" tabindex="-1">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>Text
+                    </button>
+                    <button role="tab" class="tab" data-type="wifi" aria-selected="false" aria-controls="panel-wifi" id="tab-wifi" tabindex="-1">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>Wi-Fi
+                    </button>
+                    <button role="tab" class="tab" data-type="email" aria-selected="false" aria-controls="panel-email" id="tab-email" tabindex="-1">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>Email
+                    </button>
+                    <button role="tab" class="tab" data-type="phone" aria-selected="false" aria-controls="panel-phone" id="tab-phone" tabindex="-1">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>Phone
+                    </button>
                 </div>
-                <div class="result-body">
-                    <p class="result-label">Encoded text</p>
-                    <p class="result-text"><%= text %></p>
-                    <a class="btn btn-secondary" href="<%= qrCode %>" download="qr-code.png">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-                        Download PNG
-                    </a>
+
+                <div class="panel" id="panel-url" role="tabpanel" aria-labelledby="tab-url">
+                    <label class="field">
+                        <span>Website address</span>
+                        <input type="text" data-field="url" inputmode="url" placeholder="example.com/page" autocomplete="url" value="https://example.com">
+                        <small>"https://" is added automatically if you leave it out.</small>
+                    </label>
                 </div>
+
+                <div class="panel" id="panel-text" role="tabpanel" aria-labelledby="tab-text" hidden>
+                    <label class="field">
+                        <span>Text</span>
+                        <textarea data-field="text" rows="4" maxlength="<%= maxLength %>" placeholder="Any message, note or code…"></textarea>
+                    </label>
+                </div>
+
+                <div class="panel" id="panel-wifi" role="tabpanel" aria-labelledby="tab-wifi" hidden>
+                    <p class="panel-note">Guests scan this to join your Wi-Fi without typing the password.</p>
+                    <div class="grid-2">
+                        <label class="field">
+                            <span>Network name (SSID)</span>
+                            <input type="text" data-field="ssid" placeholder="Home-WiFi" autocomplete="off">
+                        </label>
+                        <label class="field">
+                            <span>Security</span>
+                            <select data-field="security">
+                                <option value="WPA">WPA / WPA2 / WPA3</option>
+                                <option value="WEP">WEP</option>
+                                <option value="nopass">None (open network)</option>
+                            </select>
+                        </label>
+                    </div>
+                    <label class="field" id="wifi-password-field">
+                        <span>Password</span>
+                        <input type="text" data-field="password" placeholder="Network password" autocomplete="off" spellcheck="false">
+                    </label>
+                    <label class="check">
+                        <input type="checkbox" data-field="hidden"> Hidden network
+                    </label>
+                </div>
+
+                <div class="panel" id="panel-email" role="tabpanel" aria-labelledby="tab-email" hidden>
+                    <p class="panel-note">Opens a new email with these details filled in.</p>
+                    <label class="field">
+                        <span>To</span>
+                        <input type="email" data-field="to" placeholder="name@example.com" autocomplete="email">
+                    </label>
+                    <label class="field">
+                        <span>Subject <em>(optional)</em></span>
+                        <input type="text" data-field="subject" placeholder="Hello!">
+                    </label>
+                    <label class="field">
+                        <span>Message <em>(optional)</em></span>
+                        <textarea data-field="body" rows="3" placeholder="Write your message…"></textarea>
+                    </label>
+                </div>
+
+                <div class="panel" id="panel-phone" role="tabpanel" aria-labelledby="tab-phone" hidden>
+                    <p class="panel-note">Scanning offers to call this number.</p>
+                    <label class="field">
+                        <span>Phone number</span>
+                        <input type="tel" data-field="phone" placeholder="+91 98765 43210" autocomplete="tel">
+                        <small>Include the country code, e.g. +91.</small>
+                    </label>
+                </div>
+
+                <p class="error" id="content-error" role="alert"></p>
             </section>
-        <% } %>
+
+            <!-- 2. Style -->
+            <section class="card" aria-labelledby="style-title">
+                <h2 id="style-title" class="card-title"><span class="num">2</span>Style</h2>
+
+                <div class="grid-2">
+                    <label class="field">
+                        <span>Foreground</span>
+                        <div class="color">
+                            <input type="color" id="dark" value="#111827" aria-label="Foreground colour picker">
+                            <input type="text" id="dark-hex" value="#111827" maxlength="7" spellcheck="false" aria-label="Foreground colour hex">
+                        </div>
+                    </label>
+                    <label class="field">
+                        <span>Background</span>
+                        <div class="color">
+                            <input type="color" id="light" value="#ffffff" aria-label="Background colour picker">
+                            <input type="text" id="light-hex" value="#ffffff" maxlength="7" spellcheck="false" aria-label="Background colour hex">
+                        </div>
+                    </label>
+                </div>
+
+                <div class="swatches" aria-label="Colour presets">
+                    <button type="button" class="swatch" data-dark="#111827" data-light="#ffffff" title="Classic" style="--d:#111827;--l:#ffffff"></button>
+                    <button type="button" class="swatch" data-dark="#4f46e5" data-light="#ffffff" title="Indigo" style="--d:#4f46e5;--l:#ffffff"></button>
+                    <button type="button" class="swatch" data-dark="#0f766e" data-light="#f0fdfa" title="Teal" style="--d:#0f766e;--l:#f0fdfa"></button>
+                    <button type="button" class="swatch" data-dark="#9f1239" data-light="#fff1f2" title="Rose" style="--d:#9f1239;--l:#fff1f2"></button>
+                    <button type="button" class="swatch" data-dark="#1e3a8a" data-light="#eff6ff" title="Navy" style="--d:#1e3a8a;--l:#eff6ff"></button>
+                    <button type="button" class="swatch" data-dark="#3f2a14" data-light="#fef3c7" title="Coffee" style="--d:#3f2a14;--l:#fef3c7"></button>
+                </div>
+
+                <p class="warning" id="contrast-warning" hidden></p>
+
+                <div class="grid-2">
+                    <label class="field">
+                        <span>Error correction</span>
+                        <select id="ecc">
+                            <option value="L">Low – 7% (smallest code)</option>
+                            <option value="M" selected>Medium – 15% (recommended)</option>
+                            <option value="Q">Quartile – 25%</option>
+                            <option value="H">High – 30% (survives damage)</option>
+                        </select>
+                    </label>
+                    <label class="field">
+                        <span>Download size</span>
+                        <select id="size">
+                            <option value="256">Small – 256 px</option>
+                            <option value="512" selected>Medium – 512 px</option>
+                            <option value="1024">Large – 1024 px</option>
+                            <option value="2048">Print – 2048 px</option>
+                        </select>
+                    </label>
+                </div>
+
+                <label class="field">
+                    <span>Border (quiet zone): <output id="margin-value">2</output></span>
+                    <input type="range" id="margin" min="0" max="8" value="2">
+                </label>
+            </section>
+        </div>
+
+        <!-- 3. Preview -->
+        <aside class="card preview" aria-labelledby="preview-title">
+            <h2 id="preview-title" class="card-title"><span class="num">3</span>Preview &amp; download</h2>
+
+            <div class="qr-stage" id="qr-stage" aria-live="polite">
+                <div class="qr-box" id="qr-box" role="img" aria-label="QR code preview"></div>
+                <div class="qr-empty" id="qr-empty" hidden>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM17 17h4v4h-4z"/></svg>
+                    <p>Fill in the content to see your QR code.</p>
+                </div>
+                <div class="spinner" id="spinner" hidden aria-hidden="true"></div>
+            </div>
+
+            <dl class="meta">
+                <div><dt>Encodes</dt><dd id="meta-content">—</dd></div>
+                <div><dt>Details</dt><dd id="meta-info">—</dd></div>
+            </dl>
+
+            <div class="actions">
+                <button type="button" class="btn btn-primary" id="download-png" disabled>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                    Download PNG
+                </button>
+                <button type="button" class="btn btn-ghost" id="download-svg" disabled>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                    SVG
+                </button>
+                <button type="button" class="btn btn-ghost" id="copy-png" disabled title="Copy image to clipboard">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    Copy
+                </button>
+            </div>
+            <p class="tip">PNG is best for sharing and printing at a fixed size; SVG stays sharp at any size (great for posters).</p>
+        </aside>
     </main>
 
-    <script>
-        // Live character counter, and Ctrl+Enter to submit.
-        const field = document.getElementById('url');
-        const count = document.getElementById('count');
-        field.addEventListener('input', () => { count.textContent = field.value.length; });
-        field.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) document.getElementById('qr-form').requestSubmit();
-        });
-    </script>
+    <footer class="footer">
+        Test your code with your phone camera before printing it. Developers can also call <code>POST /api/qr</code>; see the README.
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 </body>
 </html>
