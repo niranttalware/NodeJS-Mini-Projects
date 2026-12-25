@@ -6,7 +6,7 @@ A collection of small Node.js applications.
 |---|---|---|
 | [Chat-Application](./Chat-Application) | **Chat Room** – real-time group chat with online users, typing indicator and timestamps | Node.js, Express, Socket.IO, HTML/CSS/JS |
 | [JsonToXML Convertor](./JsonToXML%20Convertor) | Converts any JSON (pasted, uploaded or loaded from a URL) into clean XML, live as you type | Node.js, Express, Axios |
-| [QR-Code Generator](./QR-Code%20Generator) | Turns any URL or text into a QR code you can download as a PNG | Node.js, Express, EJS, qrcode |
+| [QR-Code Generator](./QR-Code%20Generator) | Creates QR codes for links, text, Wi-Fi, email and phone numbers, with custom colours and PNG/SVG download | Node.js, Express, EJS, qrcode |
 
 Requires [Node.js](https://nodejs.org/) 18 or later. `node_modules` is not committed: run `npm install` in each project before starting it.
 
@@ -65,6 +65,23 @@ npm install
 npm start
 ```
 
-Open **http://localhost:3000**, enter a URL or text (up to 1000 characters) and click **Generate QR code**, then **Download PNG** to save it.
+Open **http://localhost:3000**, then:
+
+1. Pick a type – **Link**, **Text**, **Wi-Fi**, **Email** or **Phone** – and fill it in. The preview updates as you type.
+2. Optionally pick colours (or a preset), error correction level, download size and border.
+3. Click **Download PNG**, **SVG**, or **Copy** to put the image on your clipboard.
+
+A warning appears if your colours have too little contrast to scan reliably.
+
+It also has an API that returns the image:
+
+```bash
+curl -X POST http://localhost:3000/api/qr \
+  -H "Content-Type: application/json" \
+  -d '{"text": "https://example.com", "format": "png", "size": 512}' \
+  --output qr.png
+```
+
+Options: `format` (`svg` or `png`), `size` (128–2048), `margin` (0–10), `ecc` (`L`, `M`, `Q`, `H`), `dark` and `light` (colours like `#111827`).
 
 > JsonToXML Convertor and QR-Code Generator both use port 3000, so run one at a time.
