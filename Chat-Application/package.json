@@ -1,6 +1,27 @@
 {
+  "name": "chat-room",
+  "version": "1.0.0",
+  "description": "Real-time group chat built with Node.js, Express and Socket.IO",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "nodemon server/index.js"
+  },
+  "keywords": [
+    "chat",
+    "socket.io",
+    "express",
+    "real-time"
+  ],
+  "license": "ISC",
+  "engines": {
+    "node": ">=18"
+  },
   "dependencies": {
-    "bootstrap": "^5.3.3",
-    "express": "^4.22.3"
+    "express": "^4.22.3",
+    "socket.io": "^4.8.1"
+  },
+  "devDependencies": {
+    "nodemon": "3.1.11"
   }
 }
