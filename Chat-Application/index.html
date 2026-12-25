@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Room</title>
+    <link rel="icon" href="chat.webp">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="CSS/styles.css">
+    <!-- Socket.IO client is served by our own Node server (no internet needed) -->
+    <script defer src="http://localhost:8000/socket.io/socket.io.js"></script>
+    <script defer src="JS/client.js"></script>
+</head>
+<body>
+
+    <!-- Join screen -->
+    <section class="join" id="join-screen">
+        <div class="join-card">
+            <img class="join-logo" src="chat.webp" alt="" width="64" height="64">
+            <h1>Chat Room</h1>
+            <p class="join-sub">A real-time group chat. Everyone who joins sees every message instantly.</p>
+
+            <form id="join-form" class="join-form" novalidate>
+                <label for="name-input">Your name</label>
+                <input id="name-input" type="text" maxlength="24" autocomplete="nickname"
+                       placeholder="e.g. Asha" required aria-describedby="name-error">
+                <p class="field-error" id="name-error" role="alert"></p>
+                <button type="submit" class="btn-primary" id="join-btn">Join chat</button>
+            </form>
+
+            <p class="server-status" id="server-status" data-state="connecting">
+                <span class="dot" aria-hidden="true"></span>
+                <span id="server-status-text">Connecting to server…</span>
+            </p>
+        </div>
+    </section>
+
+    <!-- Chat app -->
+    <div class="app" id="app" hidden>
+        <aside class="sidebar" id="sidebar" aria-label="People online">
+            <div class="brand">
+                <img src="chat.webp" alt="" width="36" height="36">
+                <span>Chat Room</span>
+            </div>
+
+            <h2 class="sidebar-title">Online <span class="count" id="online-count">0</span></h2>
+            <ul class="user-list" id="user-list"></ul>
+
+            <div class="me">
+                <div class="avatar" id="me-avatar" aria-hidden="true"></div>
+                <div class="me-text">
+                    <span class="me-name" id="me-name"></span>
+                    <span class="me-label">You</span>
+                </div>
+                <button class="icon-btn" id="leave-btn" type="button" aria-label="Leave chat" title="Leave chat">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+                </button>
+            </div>
+        </aside>
+        <div class="backdrop" id="backdrop"></div>
+
+        <main class="chat">
+            <header class="chat-header">
+                <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Show people online" aria-controls="sidebar" aria-expanded="false">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+                </button>
+                <div class="room-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg>
+                </div>
+                <div class="room-text">
+                    <h2>General</h2>
+                    <p id="room-sub">0 online</p>
+                </div>
+                <span class="conn-pill" id="conn-pill" data-state="online">
+                    <span class="dot" aria-hidden="true"></span><span id="conn-text">Connected</span>
+                </span>
+            </header>
+
+            <div class="messages" id="messages" role="log" aria-live="polite" aria-label="Messages">
+                <div class="empty" id="empty-state">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <p class="empty-title">No messages yet</p>
+                    <p>Say hello! Open this page in another tab or window to chat as a second person.</p>
+                </div>
+            </div>
+
+            <button class="jump-btn" id="jump-btn" type="button" hidden>
+                New messages
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+            </button>
+
+            <div class="typing" id="typing" aria-live="polite"></div>
+
+            <form class="composer" id="send-container">
+                <label for="msgInput" class="sr-only">Message</label>
+                <textarea id="msgInput" rows="1" maxlength="1000" placeholder="Type a message…  (Enter to send, Shift+Enter for new line)"></textarea>
+                <button class="send-btn" id="send-btn" type="submit" aria-label="Send message" disabled>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>
+                </button>
+            </form>
+        </main>
+    </div>
+
+</body>
+</html>
