@@ -4,21 +4,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chat Room</title>
-    <link rel="icon" href="chat.webp">
+    <link rel="icon" href="assets/logo.webp">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-    <link rel="stylesheet" href="CSS/styles.css">
+    <link rel="stylesheet" href="css/styles.css">
     <!-- Socket.IO client is served by our own Node server (no internet needed) -->
     <script defer src="http://localhost:8000/socket.io/socket.io.js"></script>
-    <script defer src="JS/client.js"></script>
+    <script defer src="js/client.js"></script>
 </head>
 <body>
 
     <!-- Join screen -->
     <section class="join" id="join-screen">
         <div class="join-card">
-            <img class="join-logo" src="chat.webp" alt="" width="64" height="64">
+            <img class="join-logo" src="assets/logo.webp" alt="" width="64" height="64">
             <h1>Chat Room</h1>
             <p class="join-sub">A real-time group chat. Everyone who joins sees every message instantly.</p>
 
@@ -41,7 +41,7 @@
     <div class="app" id="app" hidden>
         <aside class="sidebar" id="sidebar" aria-label="People online">
             <div class="brand">
-                <img src="chat.webp" alt="" width="36" height="36">
+                <img src="assets/logo.webp" alt="" width="36" height="36">
                 <span>Chat Room</span>
             </div>
 

@@ -1,18 +1,18 @@
 {
-  "name": "demo",
+  "name": "qr-code-generator",
   "version": "1.0.0",
-  "description": "",
+  "description": "Create QR codes for links, text, Wi-Fi, email and phone numbers",
   "main": "index.js",
   "scripts": {
     "start": "node index.js"
   },
-  "keywords": [],
-  "author": "",
   "license": "ISC",
-  "type": "commonjs",
   "dependencies": {
     "ejs": "^3.1.10",
     "express": "^5.1.0",
     "qrcode": "^1.5.4"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }

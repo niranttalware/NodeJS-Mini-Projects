@@ -17,9 +17,8 @@ const io = new Server(server, {
     maxHttpBufferSize: 1e5,
 });
 
-// Also serve the chat page itself, so http://localhost:8000 works without Live Server.
-app.use('/nodeServer', (req, res) => res.sendStatus(404));
-app.use(express.static(path.join(__dirname, '..')));
+// Serve the chat page itself, so http://localhost:8000 works without Live Server.
+app.use(express.static(path.join(__dirname, '..', 'public')));
 
 const users = new Map(); // socket.id -> display name
 

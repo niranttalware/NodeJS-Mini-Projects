@@ -1,17 +1,17 @@
 {
-  "name": "jsontoxml_app",
+  "name": "json-to-xml-converter",
   "version": "1.0.0",
-  "description": "",
+  "description": "Convert JSON to clean XML in the browser or through a REST API",
   "main": "index.js",
   "scripts": {
     "start": "node index.js"
   },
-  "keywords": [],
-  "author": "",
   "license": "ISC",
-  "type": "commonjs",
   "dependencies": {
     "axios": "^1.8.4",
     "express": "^4.21.2"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }

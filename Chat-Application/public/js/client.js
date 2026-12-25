@@ -32,13 +32,13 @@
 
     // The Socket.IO script comes from our Node server. If it didn't load, the server isn't running.
     if (typeof io === 'undefined') {
-        setServerStatus('offline', 'Chat server is not running. Start it with "node index.js" in the nodeServer folder, then refresh.');
+        setServerStatus('offline', 'Chat server is not running. Start it with "npm start" in the Chat-Application folder, then refresh.');
         $('join-btn').disabled = true;
         return;
     }
 
     const socket = io(SERVER_URL);
-    const notifySound = new Audio('Notifi%20sound.wav');
+    const notifySound = new Audio('assets/notification.wav');
 
     let myName = null;
     let lastGroup = null;   // { key, time, body } of the last message group, for grouping
@@ -251,6 +251,14 @@
 
     /* ---------- sending ---------- */
 
+    // The keyboard hint doesn't fit on phones (and they have no Shift+Enter anyway).
+    const narrowScreen = window.matchMedia('(max-width: 560px)');
+    const setPlaceholder = () => {
+        msgInput.placeholder = narrowScreen.matches ? 'Type a message…' : 'Type a message…  (Enter to send, Shift+Enter for new line)';
+    };
+    setPlaceholder();
+    narrowScreen.addEventListener('change', setPlaceholder);
+
     function autosize() {
         msgInput.style.height = 'auto';
         msgInput.style.height = Math.min(msgInput.scrollHeight, 140) + 'px';
@@ -328,7 +336,7 @@
     });
 
     socket.on('connect_error', () => {
-        setServerStatus('offline', 'Can\'t reach the chat server. Is "node index.js" running in nodeServer?');
+        setServerStatus('offline', 'Can\'t reach the chat server. Is "npm start" running in the Chat-Application folder?');
         setConnection('offline', 'Reconnecting…');
     });
 
