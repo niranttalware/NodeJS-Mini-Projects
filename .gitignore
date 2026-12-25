@@ -1,0 +1,19 @@
+# Dependencies (recreate with `npm install`)
+node_modules/
+
+# Logs
+npm-debug.log*
+*.log
+
+# Secrets
+.env
+.env.local
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Tools
+.claude/
