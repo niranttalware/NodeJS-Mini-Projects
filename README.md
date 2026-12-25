@@ -5,7 +5,7 @@ A collection of small Node.js applications.
 | Project | Description | Stack |
 |---|---|---|
 | [Chat-Application](./Chat-Application) | **Chat Room** – real-time group chat with online users, typing indicator and timestamps | Node.js, Express, Socket.IO, HTML/CSS/JS |
-| [JsonToXML Convertor](./JsonToXML%20Convertor) | Fetches a post from a public JSON API, previews it as XML and downloads it as an `.xml` file | Node.js, Express, Axios, json2xml |
+| [JsonToXML Convertor](./JsonToXML%20Convertor) | Converts any JSON (pasted, uploaded or loaded from a URL) into clean XML, live as you type | Node.js, Express, Axios |
 | [QR-Code Generator](./QR-Code%20Generator) | Turns any URL or text into a QR code you can download as a PNG | Node.js, Express, EJS, qrcode |
 
 Requires [Node.js](https://nodejs.org/) 18 or later. `node_modules` is not committed: run `npm install` in each project before starting it.
@@ -29,9 +29,33 @@ npm install
 npm start
 ```
 
-Open **http://localhost:3000**, enter a post ID from 1 to 100, then click **Preview** or **Download XML**.
-You can also call it directly: `/1` downloads `1.xml`, and `/1?view=1` shows the XML in the browser.
-Needs an internet connection, because the posts come from [JSONPlaceholder](https://jsonplaceholder.typicode.com/).
+Open **http://localhost:3000**, then:
+
+1. Paste JSON on the left, drop or upload a `.json` file, use **Load from URL**, or pick an example.
+2. The XML appears on the right as you type. Choose the root element name, indentation and whether to include the XML declaration.
+3. Click **Copy** or **Download .xml**.
+
+Invalid JSON is reported with the line, column and a hint (for example "Remove the extra comma before ']'").
+
+How JSON maps to XML:
+
+| JSON | XML |
+|---|---|
+| `{"name": "Asha"}` | `<root><name>Asha</name></root>` |
+| `{"skills": ["Node", "SQL"]}` | `<skills><skill>Node</skill><skill>SQL</skill></skills>` |
+| `{"manager": null}` | `<manager/>` |
+| `{"first name": 1}` | `<first_name>1</first_name>` (invalid XML names are fixed) |
+
+It also has an API:
+
+```bash
+curl -X POST http://localhost:3000/api/convert \
+  -H "Content-Type: application/json" \
+  -d '{"json": "{\"name\": \"Asha\"}", "rootName": "user", "indent": 2}'
+# -> {"xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<user>\n  <name>Asha</name>\n</user>\n"}
+```
+
+`indent` can be `0`, `2`, `4` or `"tab"`; `declaration: false` leaves out the `<?xml ...?>` line.
 
 ## QR-Code Generator
 

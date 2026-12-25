@@ -4,52 +4,134 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>JSON to XML Converter</title>
+    <meta name="description" content="Paste, upload or load JSON and convert it to clean XML instantly.">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%234f46e5'/><path d='M9 7 5 12l4 5M15 7l4 5-4 5' stroke='white' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
     <link rel="stylesheet" href="styles.css">
+    <script defer src="converter.js"></script>
     <script defer src="app.js"></script>
 </head>
 <body>
-    <main class="card">
-        <div class="logo" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5a2 2 0 0 0 2 2h1M16 3h1a2 2 0 0 1 2 2v5a2 2 0 0 0 2 2 2 2 0 0 0-2 2v5a2 2 0 0 1-2 2h-1"/></svg>
+    <header class="topbar">
+        <div class="brand">
+            <div class="logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M9 7 5 12l4 5M15 7l4 5-4 5"/></svg>
+            </div>
+            <div>
+                <h1>JSON to XML Converter</h1>
+                <p class="tagline">Paste JSON on the left and get clean XML on the right, instantly.</p>
+            </div>
         </div>
-        <h1>JSON to XML Converter</h1>
-        <p class="sub">
-            Fetches a post as JSON from the free
-            <a href="https://jsonplaceholder.typicode.com/posts" target="_blank" rel="noopener">JSONPlaceholder API</a>
-            and converts it to an XML file.
-        </p>
+        <ol class="steps" aria-label="How to use">
+            <li><span>1</span>Paste, upload or load JSON</li>
+            <li><span>2</span>Adjust the options</li>
+            <li><span>3</span>Copy or download the XML</li>
+        </ol>
+    </header>
 
-        <form id="convert-form" novalidate>
-            <label for="post-id">Post ID <span class="hint">(1 – 100)</span></label>
-            <div class="row">
-                <input id="post-id" type="number" min="1" max="100" step="1" value="1" required
-                       inputmode="numeric" aria-describedby="error">
-                <button type="submit" class="btn btn-secondary" id="preview-btn">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                    Preview
-                </button>
-                <button type="button" class="btn btn-primary" id="download-btn">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-                    Download XML
-                </button>
-            </div>
-            <p class="error" id="error" role="alert"></p>
-        </form>
+    <div class="toolbar">
+        <div class="examples">
+            <span class="toolbar-label">Try an example:</span>
+            <button type="button" class="chip" data-example="user">User profile</button>
+            <button type="button" class="chip" data-example="products">Product list</button>
+            <button type="button" class="chip" data-example="api">Posts from a live API</button>
+        </div>
+        <div class="toolbar-actions">
+            <label class="btn btn-ghost" for="file-input">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                Upload .json
+            </label>
+            <input type="file" id="file-input" accept=".json,application/json" class="sr-only">
+            <button type="button" class="btn btn-ghost" id="url-toggle" aria-expanded="false" aria-controls="url-form">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                Load from URL
+            </button>
+        </div>
+    </div>
 
-        <section class="output" id="output" hidden aria-live="polite">
-            <div class="output-head">
-                <span id="output-title">1.xml</span>
-                <button type="button" class="link-btn" id="copy-btn">Copy</button>
+    <form class="url-form" id="url-form" hidden>
+        <label for="url-input" class="sr-only">JSON URL</label>
+        <input type="url" id="url-input" placeholder="https://jsonplaceholder.typicode.com/users/1" required>
+        <button type="submit" class="btn btn-primary" id="url-load">Load</button>
+        <button type="button" class="btn btn-ghost" id="url-cancel">Cancel</button>
+    </form>
+
+    <main class="panes">
+        <section class="pane" aria-labelledby="json-title">
+            <div class="pane-head">
+                <h2 id="json-title">JSON input</h2>
+                <div class="pane-actions">
+                    <button type="button" class="btn-small" id="format-btn" title="Tidy up the indentation">Format</button>
+                    <button type="button" class="btn-small" id="clear-btn">Clear</button>
+                </div>
             </div>
-            <pre><code id="xml"></code></pre>
+            <div class="editor-wrap" id="drop-zone">
+                <label for="json-input" class="sr-only">JSON input</label>
+                <textarea id="json-input" spellcheck="false" autocomplete="off" aria-describedby="json-status"
+                          placeholder='Paste your JSON here, drop a .json file, or pick an example above.
+
+{
+  "name": "Asha",
+  "skills": ["Node.js", "Angular"]
+}'></textarea>
+                <div class="drop-hint" aria-hidden="true">Drop your .json file here</div>
+            </div>
+            <div class="pane-foot" id="json-status" data-state="empty" aria-live="polite">
+                <svg class="icon-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                <svg class="icon-err" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+                <span id="json-status-text">Waiting for JSON</span>
+            </div>
         </section>
 
-        <p class="api-note">
-            Tip: you can also open <code>/1</code> directly to download, or <code>/1?view=1</code> to view it in the browser.
-        </p>
+        <section class="pane" aria-labelledby="xml-title">
+            <div class="pane-head">
+                <h2 id="xml-title">XML output</h2>
+                <div class="pane-actions">
+                    <button type="button" class="btn-small" id="copy-btn" disabled>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                        <span>Copy</span>
+                    </button>
+                    <button type="button" class="btn-small btn-small-primary" id="download-btn" disabled>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                        Download .xml
+                    </button>
+                </div>
+            </div>
+            <div class="options">
+                <label class="option">
+                    Root element
+                    <input type="text" id="root-name" value="root" maxlength="40" spellcheck="false">
+                </label>
+                <label class="option">
+                    Indentation
+                    <select id="indent">
+                        <option value="  ">2 spaces</option>
+                        <option value="    ">4 spaces</option>
+                        <option value="&#9;">Tab</option>
+                        <option value="">None (minified)</option>
+                    </select>
+                </label>
+                <label class="option option-check">
+                    <input type="checkbox" id="declaration" checked>
+                    XML declaration
+                </label>
+            </div>
+            <div class="output-wrap">
+                <pre class="output" id="xml-output" tabindex="0" aria-label="XML output"><span class="placeholder">Your XML will appear here.</span></pre>
+            </div>
+            <div class="pane-foot" id="xml-status">
+                <span id="xml-status-text">—</span>
+            </div>
+        </section>
     </main>
+
+    <footer class="footer">
+        Runs on your own computer. Pasted and uploaded JSON never leaves your browser; only "Load from URL" goes through the local Node.js server.
+        Developers can also call <code>POST /api/convert</code>; see the README.
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 </body>
 </html>
